@@ -1,0 +1,8 @@
+{
+  "name": "AegisPaws - Pet Armor Fabricator",
+  "description": "A comprehensive multimodal CAD/CAM suite for designing and fabricating bespoke thin-gauge sheet-metal armor for cats and dogs with precise flat-pattern generation.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}
