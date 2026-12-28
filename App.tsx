@@ -38,8 +38,12 @@ const App: React.FC = () => {
   const [draftingTab, setDraftingTab] = useState<'parts' | 'guide'>('parts');
   
   const [project, setProject] = useState<ProjectState>(() => {
-    const saved = localStorage.getItem('aegis_project_active');
-    if (saved) return JSON.parse(saved);
+    try {
+      const saved = localStorage.getItem('aegis_project_active');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.warn('Corrupted saved project state ignored:', e);
+    }
     
     return {
       id: `AP-${Math.random().toString(36).substr(2, 6).toUpperCase()}`,
@@ -68,7 +72,12 @@ const App: React.FC = () => {
   });
 
   useEffect(() => {
-    localStorage.setItem('aegis_project_active', JSON.stringify(project));
+    try {
+      const { photoUrl: _omitPhoto, ...persistable } = project;
+      localStorage.setItem('aegis_project_active', JSON.stringify(persistable));
+    } catch (e) {
+      console.warn('Failed to persist project state:', e);
+    }
   }, [project]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);

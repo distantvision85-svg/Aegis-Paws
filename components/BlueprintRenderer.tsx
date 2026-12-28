@@ -68,7 +68,8 @@ export const BlueprintRenderer: React.FC<Props> = ({ project }) => {
     if (anatomicalNodes) {
       const scaled: any = {};
       Object.entries(anatomicalNodes).forEach(([key, val]) => {
-        const pos = val as { x: number; y: number };
+        const pos = val as { x?: number; y?: number } | null;
+        if (!pos || typeof pos.x !== 'number' || typeof pos.y !== 'number') return;
         scaled[key] = {
           x: (pos.x - 500) * 0.82,
           y: (pos.y - 500) * 0.82,

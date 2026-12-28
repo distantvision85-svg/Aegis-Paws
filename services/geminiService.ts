@@ -12,7 +12,10 @@ function getAuthHeader(): string | null {
     const user = window.prompt("Cloud Run proxy username:");
     if (!user) return null;
     const pass = window.prompt("Cloud Run proxy password:") || "";
-    const token = `Basic ${btoa(`${user.trim()}:${pass}`)}`;
+    const bytes = new TextEncoder().encode(`${user.trim()}:${pass}`);
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    const token = `Basic ${btoa(bin)}`;
     localStorage.setItem(AUTH_KEYS[0], token);
     return token;
   } catch {
