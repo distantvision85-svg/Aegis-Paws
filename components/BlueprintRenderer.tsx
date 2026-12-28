@@ -188,7 +188,7 @@ export const BlueprintRenderer: React.FC<Props> = ({ project }) => {
 
         {/* Technical Specification Callouts */}
         <g transform="translate(-480, -370)">
-          <text className="text-[22px] mono fill-white font-black uppercase tracking-tighter">AEGIS_SUITE // SYSTEM_V5.2</text>
+          <text className="text-[22px] mono fill-white font-black uppercase tracking-tighter">AEGIS_SUITE // SYSTEM_V0.0.3</text>
           <text y="24" className="text-[10px] mono fill-slate-500 font-bold uppercase tracking-[0.4em]">LANDMARK_REGISTRATION_ACTIVE</text>
         </g>
 

@@ -81,12 +81,39 @@ const App: React.FC = () => {
   }, [project]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const measurementsRef = useRef(project.measurements);
+  useEffect(() => {
+    measurementsRef.current = project.measurements;
+  }, [project.measurements]);
 
   const updateMeasurements = (key: keyof PetMeasurements, value: any) => {
     setProject(prev => ({
       ...prev,
       measurements: { ...prev.measurements, [key]: value }
     }));
+  };
+
+  const handleCommitExport = () => {
+    const slug = (project.petName || 'aegis-project').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const jsonBlob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
+    const jsonUrl = URL.createObjectURL(jsonBlob);
+    const a = document.createElement('a');
+    a.href = jsonUrl;
+    a.download = `${slug}-${project.activePartId}.json`;
+    a.click();
+    URL.revokeObjectURL(jsonUrl);
+
+    const svgEl = document.querySelector('svg');
+    if (svgEl) {
+      const svgText = new XMLSerializer().serializeToString(svgEl);
+      const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+      const svgUrl = URL.createObjectURL(svgBlob);
+      const b = document.createElement('a');
+      b.href = svgUrl;
+      b.download = `${slug}-${project.activePartId}.svg`;
+      b.click();
+      URL.revokeObjectURL(svgUrl);
+    }
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -98,7 +125,7 @@ const App: React.FC = () => {
       const base64 = event.target?.result as string;
       setProject(prev => ({ ...prev, photoUrl: base64 }));
       setLoading(true);
-      const results = await analyzePetPhoto(base64, project.measurements);
+      const results = await analyzePetPhoto(base64, measurementsRef.current);
       
       setProject(prev => ({ 
         ...prev, 
@@ -131,7 +158,7 @@ const App: React.FC = () => {
               <span className="text-[10px] mono font-black text-white uppercase tracking-tighter truncate leading-none">Aegis_Fab</span>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-[7px] mono text-slate-500 uppercase font-black tracking-widest">Live_v5.0</span>
+                <span className="text-[7px] mono text-slate-500 uppercase font-black tracking-widest">Live_v0.0.3</span>
               </div>
             </div>
           </div>
@@ -291,7 +318,7 @@ const App: React.FC = () => {
                     ))}
                   </div>
                   
-                  <button className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-500 text-white text-[10px] font-black mono transition-all uppercase tracking-widest shadow-lg shrink-0">
+                  <button onClick={handleCommitExport} className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-500 text-white text-[10px] font-black mono transition-all uppercase tracking-widest shadow-lg shrink-0">
                     Commit <Download className="w-3 h-3" />
                   </button>
                 </div>
@@ -368,6 +395,83 @@ const App: React.FC = () => {
           )}
         </main>
       </div>
+
+      {showSettings && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[90] flex items-center justify-center p-4" onClick={() => setShowSettings(false)}>
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-md p-6 shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 className="text-xs mono font-black uppercase tracking-widest text-indigo-400">Fabrication_Settings</h3>
+              <button onClick={() => setShowSettings(false)} className="text-slate-400 hover:text-white text-xs mono uppercase">Close</button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-[10px] mono uppercase">
+              <label className="space-y-1">
+                <span className="text-slate-400">Seam Lap (in)</span>
+                <input
+                  type="number"
+                  step="0.0625"
+                  value={project.settings.seamLap}
+                  onChange={(e) => setProject(p => ({ ...p, settings: { ...p.settings, seamLap: parseFloat(e.target.value) || 0 } }))}
+                  className="w-full bg-slate-950 border border-slate-700 px-2 py-1.5 text-white"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-slate-400">Hem Width (in)</span>
+                <input
+                  type="number"
+                  step="0.0625"
+                  value={project.settings.hemWidth}
+                  onChange={(e) => setProject(p => ({ ...p, settings: { ...p.settings, hemWidth: parseFloat(e.target.value) || 0 } }))}
+                  className="w-full bg-slate-950 border border-slate-700 px-2 py-1.5 text-white"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-slate-400">Bead Radius (in)</span>
+                <input
+                  type="number"
+                  step="0.0625"
+                  value={project.settings.beadRadius}
+                  onChange={(e) => setProject(p => ({ ...p, settings: { ...p.settings, beadRadius: parseFloat(e.target.value) || 0 } }))}
+                  className="w-full bg-slate-950 border border-slate-700 px-2 py-1.5 text-white"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="text-slate-400">Material</span>
+                <select
+                  value={project.settings.materialType}
+                  onChange={(e) => setProject(p => ({ ...p, settings: { ...p.settings, materialType: e.target.value as any } }))}
+                  className="w-full bg-slate-950 border border-slate-700 px-2 py-1.5 text-white"
+                >
+                  <option value="Steel">Steel</option>
+                  <option value="Aluminum">Aluminum</option>
+                  <option value="Titanium">Titanium</option>
+                </select>
+              </label>
+            </div>
+            <label className="flex items-center gap-2 text-[10px] mono uppercase text-slate-300">
+              <input
+                type="checkbox"
+                checked={project.settings.showGrid}
+                onChange={(e) => setProject(p => ({ ...p, settings: { ...p.settings, showGrid: e.target.checked } }))}
+              />
+              Show Blueprint Grid
+            </label>
+            <div className="pt-2 border-t border-slate-800 flex justify-between items-center">
+              <button
+                onClick={() => { try { localStorage.removeItem('aegis_paws_proxy_auth'); } catch {} }}
+                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] mono uppercase"
+              >
+                Clear Proxy Auth
+              </button>
+              <button
+                onClick={() => setShowSettings(false)}
+                className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] mono font-black uppercase"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {loading && (
         <div className="fixed inset-0 bg-slate-950/95 backdrop-blur-2xl z-[100] flex flex-col items-center justify-center p-6 text-center">

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aegis-paws-v0.0.2';
+const CACHE_NAME = 'aegis-paws-v0.0.3';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
