@@ -1,12 +1,14 @@
 {
   "name": "aegispaws---pet-armor-fabricator",
   "private": true,
-  "version": "0.0.3",
+  "version": "0.0.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "tsc --noEmit",
+    "test": "node --test tests/smoke.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.563.0",
